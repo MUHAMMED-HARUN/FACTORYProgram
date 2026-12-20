@@ -1,0 +1,16 @@
+[
+  {
+    "id": "wh_main",
+    "name": "المستودع الرئيسي",
+    "location": "المنطقة الصناعية - قسم أ",
+    "keeper": "",
+    "active": true
+  },
+  {
+    "id": "wh_branch1",
+    "name": "مستودع التوزيع 1",
+    "location": "وسط المدينة",
+    "keeper": "",
+    "active": true
+  }
+]

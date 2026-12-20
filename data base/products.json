@@ -1,0 +1,18 @@
+[
+  {
+    "id": "prd_dcl43",
+    "code": "DCL 43",
+    "name": "دفاية",
+    "category": "تدفئة",
+    "unit": "قطعة",
+    "active": true
+  },
+  {
+    "id": "prd_dcl44",
+    "code": "DCL 44",
+    "name": "دفاية زيت",
+    "category": "تدفئة",
+    "unit": "قطعة",
+    "active": true
+  }
+]

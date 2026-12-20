@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام مراقبة إنتاج المصنع</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">🏭</div>
+        <div>
+          <h1 id="appTitle">نظام مراقبة إنتاج المصنع</h1>
+          <p id="appSubtitle">تدقيق الإنتاج اليومي، الورديات، والإخراج إلى المستودعات</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connBadge" class="badge badge-no">جاري الفحص...</span>
+        <button id="btnExportZip" class="btn btn-accent">تصدير ZIP (بيانات + صور)</button>
+        <label id="lblImportZip" class="btn btn-ghost hidden" style="cursor:pointer;">
+          استيراد ZIP للباك
+          <input type="file" id="importZipInput" accept=".zip" class="hidden" />
+        </label>
+        <button id="btnNewAudit" class="btn btn-primary">+ تسجيل تدقيق جديد</button>
+      </div>
+    </div>
+    <nav class="container tabs" role="tablist">
+      <button class="tab active" data-tab="audits">سجلات التدقيق</button>
+      <button class="tab" data-tab="summary">ملخص الإنتاج والمستودعات</button>
+      <button class="tab" data-tab="settings">الإعدادات والمتغيرات</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: AUDITS -->
+    <section id="tab-audits" class="tab-panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card filters-card">
+        <div class="filters-grid">
+          <label>
+            <span>بحث سريع</span>
+            <input type="text" id="fQuery" placeholder="المشرف، الموديل، رقم الفاتورة..." />
+          </label>
+          <label>
+            <span>من تاريخ</span>
+            <input type="date" id="fDateFrom" />
+          </label>
+          <label>
+            <span>إلى تاريخ</span>
+            <input type="date" id="fDateTo" />
+          </label>
+          <label>
+            <span>المشرف</span>
+            <select id="fSupervisor"><option value="">الكل</option></select>
+          </label>
+          <label>
+            <span>الموديل / المنتج</span>
+            <select id="fProduct"><option value="">الكل</option></select>
+          </label>
+          <label>
+            <span>المستودع</span>
+            <select id="fWarehouse"><option value="">الكل</option></select>
+          </label>
+          <label>
+            <span>فترة الدوام</span>
+            <select id="fShift"><option value="">الكل</option></select>
+          </label>
+          <label>
+            <span>حالة الإخراج</span>
+            <select id="fDispatch">
+              <option value="">الكل</option>
+              <option value="true">تم الإخراج للمستودع</option>
+              <option value="false">بقي بالمصنع فقط</option>
+            </select>
+          </label>
+        </div>
+        <div class="filters-actions">
+          <button id="btnApplyFilters" class="btn btn-primary btn-sm">تطبيق الفلتر</button>
+          <button id="btnResetFilters" class="btn btn-ghost btn-sm">إعادة تعيين</button>
+          <button id="btnExportCsv" class="btn btn-accent btn-sm">تصدير Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div id="pendingCard" class="card hidden" style="border-right: 4px solid var(--accent);">
+        <div class="card-head">
+          <h2>جدول الانتظار (محفوظة في localStorage) <span id="pendingCountBadge" class="badge">0</span></h2>
+          <div class="row-actions">
+            <button id="btnApproveAllPending" class="btn btn-primary btn-xs hidden">اعتماد الكل للباك</button>
+            <button id="btnClearLocal" class="btn btn-danger btn-xs">التخلي عن الكل</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ والساعة</th>
+                <th>الوردية</th>
+                <th>المشرف</th>
+                <th>الموديل</th>
+                <th>المنتج</th>
+                <th>الإخراج / المستودع</th>
+                <th>المصدّر</th>
+                <th>الفاتورة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="pendingBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head" style="padding: 12px 16px 0;">
+          <h2>السجلات المعتمدة (ملفات JSON)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ والساعة</th>
+                <th>فترة الدوام</th>
+                <th>المشرف</th>
+                <th>الموديل / المنتج</th>
+                <th>المنتج</th>
+                <th>الإخراج / المستودع</th>
+                <th>المصدّر</th>
+                <th>المتبقي</th>
+                <th>الفاتورة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="auditsBody"></tbody>
+          </table>
+        </div>
+        <div id="auditsEmpty" class="empty-state hidden">لا توجد سجلات تدقيق مطابقة. اضغط «+ تسجيل تدقيق جديد» للبدء.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUMMARY -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="summary-grid" id="summaryGrid"></div>
+    </section>
+
+    <!-- TAB 3: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card settings-card">
+        <h2>قواعد النظام وإعدادات التدقيق</h2>
+        <div class="form-grid">
+          <label>
+            <span>اسم النظام</span>
+            <input type="text" id="cfgAppName" />
+          </label>
+          <label>
+            <span>الوحدة الافتراضية</span>
+            <input type="text" id="cfgDefaultUnit" placeholder="قطعة / كرتون..." />
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cfgRequireInvoice" />
+            <span>إلزامية صورة الفاتورة عند الإخراج للمستودع</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cfgAllowExceed" />
+            <span>السماح بأن تتجاوز الكمية المصدّرة الكمية المنتجة</span>
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button id="btnSaveConfig" class="btn btn-primary btn-sm">حفظ الإعدادات</button>
+        </div>
+      </div>
+
+      <div class="master-grid">
+        <div class="card" id="cardSupervisors"></div>
+        <div class="card" id="cardProducts"></div>
+        <div class="card" id="cardWarehouses"></div>
+        <div class="card" id="cardShifts"></div>
+      </div>
+
+      <div class="card settings-card">
+        <div class="card-head">
+          <h2>الحقول المخصصة الديناميكية (تظهر تلقائياً في نموذج التدقيق)</h2>
+          <button id="btnAddCustomField" class="btn btn-accent btn-sm">+ إضافة حقل مخصص</button>
+        </div>
+        <div id="customFieldsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CREATE / EDIT AUDIT -->
+  <div id="auditModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="auditModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="auditModalTitle">تسجيل تدقيق إنتاج جديد</h3>
+        <button class="icon-btn" data-close="auditModal">✕</button>
+      </div>
+      <form id="auditForm" class="modal-body">
+        <input type="hidden" id="aId" />
+
+        <div class="form-grid">
+          <label>
+            <span>تاريخ التدقيق (اليوم) *</span>
+            <input type="date" id="aDate" required />
+          </label>
+          <label>
+            <span>ساعة التدقيق *</span>
+            <input type="time" id="aTime" required />
+          </label>
+          <label>
+            <span>فترة الدوام (الوردية) *</span>
+            <select id="aShift" required></select>
+          </label>
+          <label>
+            <span>المشرف *</span>
+            <select id="aSupervisor" required></select>
+          </label>
+          <label>
+            <span>الموديل / المنتج *</span>
+            <select id="aProduct" required></select>
+          </label>
+          <label>
+            <span>الكمية المنتجة *</span>
+            <input type="number" id="aProducedQty" min="0" required placeholder="مثال: 120" />
+          </label>
+        </div>
+
+        <div class="dispatch-box">
+          <label class="checkbox-label dispatch-toggle">
+            <input type="checkbox" id="aHasDispatch" />
+            <span>هل تم إخراج كمية من المصنع إلى المستودع؟</span>
+          </label>
+
+          <div id="dispatchFields" class="hidden">
+            <div class="card-head" style="margin-bottom: 8px;">
+              <strong>فواتير التصدير للمستودعات</strong>
+              <button type="button" id="btnAddDispatchRow" class="btn btn-accent btn-xs">+ إضافة فاتورة تصدير أخرى</button>
+            </div>
+            <div id="dispatchesList" class="form-stack"></div>
+          </div>
+          <div class="remaining-bar">
+            إجمالي المصدّر: <strong id="aTotalDispatchedPreview">0</strong> •
+            المتبقي في المصنع بعد الإخراج: <strong id="aRemainingPreview">0</strong>
+          </div>
+        </div>
+
+        <div id="aCustomFieldsWrap" class="form-grid"></div>
+
+        <label class="full-row">
+          <span>ملاحظات</span>
+          <textarea id="aNotes" rows="2" placeholder="أي ملاحظات إضافية حول التدقيق أو الشحنة..."></textarea>
+        </label>
+
+        <div class="modal-foot">
+          <button type="submit" class="btn btn-primary">حفظ التدقيق</button>
+          <button type="button" class="btn btn-ghost" data-close="auditModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE VIEWER -->
+  <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="imageModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-head">
+        <h3 id="imageModalTitle">صورة إثبات الفاتورة</h3>
+        <button class="icon-btn" data-close="imageModal">✕</button>
+      </div>
+      <div id="imageModalBody" class="modal-body center">
+        <img id="imageModalImg" class="full-invoice-img" alt="صورة الفاتورة" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MASTER DATA ITEM -->
+  <div id="masterModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="masterModal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <h3 id="masterModalTitle">إضافة عنصر</h3>
+        <button class="icon-btn" data-close="masterModal">✕</button>
+      </div>
+      <form id="masterForm" class="modal-body">
+        <div id="masterFormFields" class="form-stack"></div>
+        <div class="modal-foot">
+          <button type="submit" class="btn btn-primary">حفظ</button>
+          <button type="button" class="btn btn-ghost" data-close="masterModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/localStore.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

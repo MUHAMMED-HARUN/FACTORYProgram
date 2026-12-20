@@ -1,0 +1,40 @@
+{
+  "appName": "نظام مراقبة إنتاج المصنع",
+  "subtitle": "تدقيق الإنتاج اليومي، الورديات، والإخراج إلى المستودعات مع إثبات الفواتير",
+  "defaultUnit": "قطعة",
+  "requireInvoiceImageOnDispatch": false,
+  "allowDispatchExceedProduced": false,
+  "maxInvoiceSizeMb": 8,
+  "theme": {
+    "background": "#fffff8",
+    "surface": "#ffffff",
+    "text": "#2b1d17",
+    "mutedText": "#7d6b5d",
+    "border": "#ebe1cb",
+    "primary": "#6d191b",
+    "primaryHover": "#521214",
+    "primarySoft": "#f6e9e4",
+    "accent": "#b19154",
+    "accentSoft": "#f5edda",
+    "success": "#1f8a4c",
+    "danger": "#b42318"
+  },
+  "customFields": [
+    {
+      "key": "productionLine",
+      "label": "خط الإنتاج",
+      "type": "select",
+      "required": false,
+      "options": ["الخط 1", "الخط 2", "الخط 3"],
+      "defaultValue": "الخط 1"
+    },
+    {
+      "key": "qualityStatus",
+      "label": "حالة الفحص",
+      "type": "select",
+      "required": false,
+      "options": ["ممتاز", "مقبول", "يحتاج مراجعة"],
+      "defaultValue": "ممتاز"
+    }
+  ]
+}
