@@ -37,6 +37,19 @@ window.API = (() => {
         return false;
       }
     },
+    lanInfo: async () => {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1200);
+        const res = await fetch('/api/lan-info', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) return null;
+        const d = await res.json();
+        return d && d.ok ? d : null;
+      } catch {
+        return null;
+      }
+    },
     importZip: async (file) => {
       const buf = await file.arrayBuffer();
       const res = await fetch('/api/import/zip', {

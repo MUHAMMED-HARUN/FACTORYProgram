@@ -3,33 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نظام مراقبة إنتاج المصنع لتدقيق الكميات اليومية والورديات والإخراج إلى المستودعات عبر الشبكة المحلية." />
   <title>نظام مراقبة إنتاج المصنع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-badge">🏭</div>
-        <div>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20h20" />
+            <path d="M4 20V9l5 3V9l5 3V5h6v15" />
+            <path d="M16 9h2" />
+            <path d="M16 13h2" />
+          </svg>
+        </div>
+        <div class="brand-copy">
           <h1 id="appTitle">نظام مراقبة إنتاج المصنع</h1>
           <p id="appSubtitle">تدقيق الإنتاج اليومي، الورديات، والإخراج إلى المستودعات</p>
         </div>
       </div>
+
       <div class="topbar-actions">
-        <span id="connBadge" class="badge badge-no">جاري الفحص...</span>
-        <button id="btnExportZip" class="btn btn-accent">تصدير ZIP (بيانات + صور)</button>
-        <label id="lblImportZip" class="btn btn-ghost hidden" style="cursor:pointer;">
-          استيراد ZIP للباك
+        <span id="connBadge" class="status-pill status-checking" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connBadgeText">جاري الفحص</span>
+        </span>
+
+        <button type="button" id="btnLanAccess" class="btn btn-ghost btn-sm" title="الدخول من الهواتف والأجهزة الأخرى على نفس الشبكة">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+          <span>الشبكة المحلية</span>
+        </button>
+
+        <button type="button" id="btnExportZip" class="btn btn-ghost btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>تصدير <bdi>ZIP</bdi></span>
+        </button>
+
+        <label id="lblImportZip" class="btn btn-ghost btn-sm file-trigger hidden">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>استيراد <bdi>ZIP</bdi></span>
           <input type="file" id="importZipInput" accept=".zip" class="hidden" />
         </label>
-        <button id="btnNewAudit" class="btn btn-primary">+ تسجيل تدقيق جديد</button>
+
+        <button type="button" id="btnNewAudit" class="btn btn-primary btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>تسجيل تدقيق جديد</span>
+        </button>
       </div>
     </div>
-    <nav class="container tabs" role="tablist">
-      <button class="tab active" data-tab="audits">سجلات التدقيق</button>
-      <button class="tab" data-tab="summary">ملخص الإنتاج والمستودعات</button>
-      <button class="tab" data-tab="settings">الإعدادات والمتغيرات</button>
+
+    <nav class="container tabs" role="tablist" aria-label="الأقسام الرئيسية">
+      <button type="button" class="tab active" data-tab="audits" role="tab" aria-selected="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+          <rect x="9" y="3" width="6" height="4" rx="1" />
+          <line x1="9" y1="12" x2="15" y2="12" />
+          <line x1="9" y1="16" x2="13" y2="16" />
+        </svg>
+        <span>سجلات التدقيق</span>
+      </button>
+      <button type="button" class="tab" data-tab="summary" role="tab" aria-selected="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        <span>ملخص الإنتاج والمستودعات</span>
+      </button>
+      <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
+        </svg>
+        <span>الإعدادات والمتغيرات</span>
+      </button>
     </nav>
   </header>
 
@@ -39,57 +106,85 @@
       <div class="kpi-grid" id="kpiGrid"></div>
 
       <div class="card filters-card">
-        <div class="filters-grid">
-          <label>
-            <span>بحث سريع</span>
-            <input type="text" id="fQuery" placeholder="المشرف، الموديل، رقم الفاتورة..." />
-          </label>
-          <label>
-            <span>من تاريخ</span>
-            <input type="date" id="fDateFrom" />
-          </label>
-          <label>
-            <span>إلى تاريخ</span>
-            <input type="date" id="fDateTo" />
-          </label>
-          <label>
-            <span>المشرف</span>
-            <select id="fSupervisor"><option value="">الكل</option></select>
-          </label>
-          <label>
-            <span>الموديل / المنتج</span>
-            <select id="fProduct"><option value="">الكل</option></select>
-          </label>
-          <label>
-            <span>المستودع</span>
-            <select id="fWarehouse"><option value="">الكل</option></select>
-          </label>
-          <label>
-            <span>فترة الدوام</span>
-            <select id="fShift"><option value="">الكل</option></select>
-          </label>
-          <label>
-            <span>حالة الإخراج</span>
-            <select id="fDispatch">
-              <option value="">الكل</option>
-              <option value="true">تم الإخراج للمستودع</option>
-              <option value="false">بقي بالمصنع فقط</option>
-            </select>
-          </label>
+        <div class="filters-toolbar">
+          <div class="search-field">
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" id="fQuery" placeholder="بحث بالمشرف أو الموديل أو رقم الفاتورة" aria-label="بحث سريع" />
+          </div>
+
+          <div class="date-presets" role="group" aria-label="فترات زمنية سريعة">
+            <button type="button" class="chip-btn" data-date-preset="today">اليوم</button>
+            <button type="button" class="chip-btn" data-date-preset="week">آخر 7 أيام</button>
+            <button type="button" class="chip-btn" data-date-preset="month">هذا الشهر</button>
+            <button type="button" class="chip-btn active" data-date-preset="all">الكل</button>
+          </div>
+
+          <div class="filters-toolbar-actions">
+            <button type="button" id="btnToggleFilters" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="advancedFiltersWrap">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+              </svg>
+              <span>تصفية متقدمة</span>
+              <span id="activeFiltersCount" class="count-tag hidden">0</span>
+            </button>
+            <button type="button" id="btnExportCsv" class="btn btn-accent btn-sm">تصدير <bdi>CSV</bdi></button>
+          </div>
         </div>
-        <div class="filters-actions">
-          <button id="btnApplyFilters" class="btn btn-primary btn-sm">تطبيق الفلتر</button>
-          <button id="btnResetFilters" class="btn btn-ghost btn-sm">إعادة تعيين</button>
-          <button id="btnExportCsv" class="btn btn-accent btn-sm">تصدير Excel (CSV)</button>
+
+        <div id="advancedFiltersWrap" class="filters-drawer hidden">
+          <div class="filters-grid">
+            <label>
+              <span>من تاريخ</span>
+              <input type="date" id="fDateFrom" />
+            </label>
+            <label>
+              <span>إلى تاريخ</span>
+              <input type="date" id="fDateTo" />
+            </label>
+            <label>
+              <span>المشرف</span>
+              <select id="fSupervisor"><option value="">الكل</option></select>
+            </label>
+            <label>
+              <span>الموديل / المنتج</span>
+              <select id="fProduct"><option value="">الكل</option></select>
+            </label>
+            <label>
+              <span>المستودع</span>
+              <select id="fWarehouse"><option value="">الكل</option></select>
+            </label>
+            <label>
+              <span>فترة الدوام</span>
+              <select id="fShift"><option value="">الكل</option></select>
+            </label>
+            <label>
+              <span>حالة الإخراج</span>
+              <select id="fDispatch">
+                <option value="">الكل</option>
+                <option value="true">تم الإخراج للمستودع</option>
+                <option value="false">بقي بالمصنع فقط</option>
+              </select>
+            </label>
+          </div>
+          <div class="filters-actions">
+            <button type="button" id="btnApplyFilters" class="btn btn-primary btn-sm">تطبيق التصفية</button>
+            <button type="button" id="btnResetFilters" class="btn btn-ghost btn-sm">مسح الفلاتر</button>
+          </div>
         </div>
       </div>
 
-      <div id="pendingCard" class="card hidden" style="border-right: 4px solid var(--accent);">
+      <div id="pendingCard" class="card pending-card hidden">
         <div class="card-head">
-          <h2>جدول الانتظار (محفوظة في localStorage) <span id="pendingCountBadge" class="badge">0</span></h2>
+          <div class="card-title-group">
+            <h2>سجلات بانتظار الاعتماد</h2>
+            <span id="pendingCountBadge" class="count-tag">0</span>
+          </div>
           <div class="row-actions">
-            <button id="btnApproveAllPending" class="btn btn-primary btn-xs hidden">اعتماد الكل للباك</button>
-            <button id="btnClearLocal" class="btn btn-danger btn-xs">التخلي عن الكل</button>
+            <button type="button" id="btnApproveAllPending" class="btn btn-primary btn-xs hidden">اعتماد الكل للسيرفر</button>
+            <button type="button" id="btnClearLocal" class="btn btn-danger btn-xs">التخلي عن الكل</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -100,9 +195,9 @@
                 <th>الوردية</th>
                 <th>المشرف</th>
                 <th>الموديل</th>
-                <th>المنتج</th>
+                <th class="num-col">المنتج</th>
                 <th>الإخراج / المستودع</th>
-                <th>المصدّر</th>
+                <th class="num-col">المصدّر</th>
                 <th>الفاتورة</th>
                 <th>إجراءات</th>
               </tr>
@@ -113,8 +208,11 @@
       </div>
 
       <div class="card table-card">
-        <div class="card-head" style="padding: 12px 16px 0;">
-          <h2>السجلات المعتمدة (ملفات JSON)</h2>
+        <div class="card-head table-card-head">
+          <div class="card-title-group">
+            <h2>السجلات المعتمدة</h2>
+            <span id="auditsCountBadge" class="count-tag">0</span>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -124,10 +222,10 @@
                 <th>فترة الدوام</th>
                 <th>المشرف</th>
                 <th>الموديل / المنتج</th>
-                <th>المنتج</th>
+                <th class="num-col">المنتج</th>
                 <th>الإخراج / المستودع</th>
-                <th>المصدّر</th>
-                <th>المتبقي</th>
+                <th class="num-col">المصدّر</th>
+                <th class="num-col">المتبقي</th>
                 <th>الفاتورة</th>
                 <th>إجراءات</th>
               </tr>
@@ -135,7 +233,10 @@
             <tbody id="auditsBody"></tbody>
           </table>
         </div>
-        <div id="auditsEmpty" class="empty-state hidden">لا توجد سجلات تدقيق مطابقة. اضغط «+ تسجيل تدقيق جديد» للبدء.</div>
+        <div id="auditsEmpty" class="empty-state hidden">
+          <p>لا توجد سجلات تدقيق مطابقة للبحث الحالي</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnEmptyNewAudit">تسجيل تدقيق جديد</button>
+        </div>
       </div>
     </section>
 
@@ -155,7 +256,7 @@
           </label>
           <label>
             <span>الوحدة الافتراضية</span>
-            <input type="text" id="cfgDefaultUnit" placeholder="قطعة / كرتون..." />
+            <input type="text" id="cfgDefaultUnit" placeholder="قطعة أو كرتون" />
           </label>
           <label class="checkbox-label">
             <input type="checkbox" id="cfgRequireInvoice" />
@@ -167,7 +268,7 @@
           </label>
         </div>
         <div class="settings-actions">
-          <button id="btnSaveConfig" class="btn btn-primary btn-sm">حفظ الإعدادات</button>
+          <button type="button" id="btnSaveConfig" class="btn btn-primary btn-sm">حفظ الإعدادات</button>
         </div>
       </div>
 
@@ -180,28 +281,62 @@
 
       <div class="card settings-card">
         <div class="card-head">
-          <h2>الحقول المخصصة الديناميكية (تظهر تلقائياً في نموذج التدقيق)</h2>
-          <button id="btnAddCustomField" class="btn btn-accent btn-sm">+ إضافة حقل مخصص</button>
+          <h2>الحقول المخصصة الديناميكية</h2>
+          <button type="button" id="btnAddCustomField" class="btn btn-accent btn-sm">إضافة حقل مخصص</button>
         </div>
         <div id="customFieldsList"></div>
       </div>
     </section>
   </main>
 
+  <!-- MODAL: LAN ACCESS -->
+  <div id="lanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lanModalTitle">
+    <div class="modal-backdrop" data-close="lanModal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <h3 id="lanModalTitle">الدخول من أجهزة الشبكة المحلية</h3>
+        <button type="button" class="icon-btn" data-close="lanModal" aria-label="إغلاق">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="lan-desc">افتح هذا الرابط من متصفح أي هاتف أو حاسوب متصل على نفس شبكة الواي فاي:</p>
+        <div class="lan-url-box">
+          <input type="text" id="lanUrlInput" dir="ltr" readonly aria-label="رابط الشبكة المحلية" />
+          <button type="button" id="btnCopyLanUrl" class="btn btn-primary btn-sm">نسخ</button>
+        </div>
+        <p id="lanStatusNote" class="lan-note"></p>
+        <ol class="lan-steps">
+          <li>شغّل ملف <bdi dir="ltr">start-lan.bat</bdi> على جهاز السيرفر (أو <bdi dir="ltr">start.bat</bdi>).</li>
+          <li>تأكد أن الهاتف أو الجهاز الآخر متصل بنفس شبكة الواي فاي.</li>
+          <li>اسمح للبرنامج بالمرور عبر جدار الحماية (الشبكات الخاصة) عند ظهور التنبيه.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CREATE / EDIT AUDIT -->
-  <div id="auditModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="auditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
     <div class="modal-backdrop" data-close="auditModal"></div>
     <div class="modal-dialog">
       <div class="modal-head">
         <h3 id="auditModalTitle">تسجيل تدقيق إنتاج جديد</h3>
-        <button class="icon-btn" data-close="auditModal">✕</button>
+        <button type="button" class="icon-btn" data-close="auditModal" aria-label="إغلاق">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
       <form id="auditForm" class="modal-body">
         <input type="hidden" id="aId" />
 
         <div class="form-grid">
           <label>
-            <span>تاريخ التدقيق (اليوم) *</span>
+            <span>تاريخ التدقيق *</span>
             <input type="date" id="aDate" required />
           </label>
           <label>
@@ -222,7 +357,7 @@
           </label>
           <label>
             <span>الكمية المنتجة *</span>
-            <input type="number" id="aProducedQty" min="0" required placeholder="مثال: 120" />
+            <input type="number" id="aProducedQty" min="0" inputmode="numeric" required placeholder="مثال: 120" />
           </label>
         </div>
 
@@ -233,23 +368,25 @@
           </label>
 
           <div id="dispatchFields" class="hidden">
-            <div class="card-head" style="margin-bottom: 8px;">
+            <div class="card-head dispatch-head">
               <strong>فواتير التصدير للمستودعات</strong>
-              <button type="button" id="btnAddDispatchRow" class="btn btn-accent btn-xs">+ إضافة فاتورة تصدير أخرى</button>
+              <button type="button" id="btnAddDispatchRow" class="btn btn-accent btn-xs">إضافة فاتورة تصدير أخرى</button>
             </div>
             <div id="dispatchesList" class="form-stack"></div>
           </div>
-          <div class="remaining-bar">
-            إجمالي المصدّر: <strong id="aTotalDispatchedPreview">0</strong> •
-            المتبقي في المصنع بعد الإخراج: <strong id="aRemainingPreview">0</strong>
+
+          <div id="remainingBar" class="remaining-bar">
+            <span>إجمالي المصدّر: <strong id="aTotalDispatchedPreview" class="num">0</strong></span>
+            <span class="sep" aria-hidden="true">•</span>
+            <span>المتبقي في المصنع: <strong id="aRemainingPreview" class="num">0</strong></span>
           </div>
         </div>
 
-        <div id="aCustomFieldsWrap" class="form-grid"></div>
+        <div id="aCustomFieldsWrap" class="form-grid custom-fields-grid"></div>
 
         <label class="full-row">
           <span>ملاحظات</span>
-          <textarea id="aNotes" rows="2" placeholder="أي ملاحظات إضافية حول التدقيق أو الشحنة..."></textarea>
+          <textarea id="aNotes" rows="2" placeholder="ملاحظات حول التدقيق أو الشحنة"></textarea>
         </label>
 
         <div class="modal-foot">
@@ -261,26 +398,34 @@
   </div>
 
   <!-- MODAL: IMAGE VIEWER -->
-  <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle">
     <div class="modal-backdrop" data-close="imageModal"></div>
     <div class="modal-dialog modal-lg">
       <div class="modal-head">
         <h3 id="imageModalTitle">صورة إثبات الفاتورة</h3>
-        <button class="icon-btn" data-close="imageModal">✕</button>
+        <button type="button" class="icon-btn" data-close="imageModal" aria-label="إغلاق">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
-      <div id="imageModalBody" class="modal-body center">
-        <img id="imageModalImg" class="full-invoice-img" alt="صورة الفاتورة" />
-      </div>
+      <div id="imageModalBody" class="modal-body center"></div>
     </div>
   </div>
 
   <!-- MODAL: MASTER DATA ITEM -->
-  <div id="masterModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="masterModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="masterModalTitle">
     <div class="modal-backdrop" data-close="masterModal"></div>
     <div class="modal-dialog modal-sm">
       <div class="modal-head">
         <h3 id="masterModalTitle">إضافة عنصر</h3>
-        <button class="icon-btn" data-close="masterModal">✕</button>
+        <button type="button" class="icon-btn" data-close="masterModal" aria-label="إغلاق">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
       <form id="masterForm" class="modal-body">
         <div id="masterFormFields" class="form-stack"></div>
@@ -292,7 +437,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="js/api.js"></script>
   <script src="js/zip.js"></script>

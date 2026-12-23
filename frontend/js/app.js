@@ -1,6 +1,7 @@
 (() => {
   const state = {
     backendOnline: false,
+    lanInfo: null,
     config: {},
     supervisors: [],
     products: [],
@@ -14,6 +15,8 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  const numFmt = new Intl.NumberFormat('ar', { numberingSystem: 'latn' });
+  const fmtNum = (n) => numFmt.format(Number(n || 0));
 
   function toast(msg, kind = 'success') {
     const el = $('toast');
@@ -82,24 +85,24 @@
     if (!sum) return;
     $('kpiGrid').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">السجلات المعتمدة (JSON)</div>
-        <div class="kpi-value">${sum.totalAudits}</div>
+        <div class="kpi-label">السجلات المعتمدة</div>
+        <div class="kpi-value">${fmtNum(sum.totalAudits)}</div>
       </div>
       <div class="kpi-card success">
         <div class="kpi-label">إجمالي الإنتاج</div>
-        <div class="kpi-value">${sum.totalProduced}</div>
+        <div class="kpi-value">${fmtNum(sum.totalProduced)}</div>
       </div>
       <div class="kpi-card accent">
-        <div class="kpi-label">إجمالي المصدّر للمستودعات</div>
-        <div class="kpi-value">${sum.totalDispatched}</div>
+        <div class="kpi-label">المصدّر للمستودعات</div>
+        <div class="kpi-value">${fmtNum(sum.totalDispatched)}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">المتبقي في المصنع</div>
-        <div class="kpi-value">${sum.totalRemaining}</div>
+        <div class="kpi-value">${fmtNum(sum.totalRemaining)}</div>
       </div>
       <div class="kpi-card accent">
         <div class="kpi-label">فواتير موثّقة بالصورة</div>
-        <div class="kpi-value">${sum.invoicesCount}</div>
+        <div class="kpi-value">${fmtNum(sum.invoicesCount)}</div>
       </div>
     `;
   }
@@ -119,12 +122,12 @@
     $('imageModalBody').innerHTML = list.map((d, i) => {
       const src = invoiceSrc(d);
       return `
-        <div class="dispatch-row" style="margin-bottom:12px;text-align:right;">
+        <div class="dispatch-row invoice-viewer-item">
           <div class="dispatch-row-head">
-            <span>فاتورة #${i + 1} ${d.invoiceNumber ? `(${esc(d.invoiceNumber)})` : ''}</span>
-            <span>${esc(d.warehouseName || '—')} • <strong>${d.qty || 0}</strong></span>
+            <span>فاتورة #${i + 1} ${d.invoiceNumber ? `(<bdi>${esc(d.invoiceNumber)}</bdi>)` : ''}</span>
+            <span>${esc(d.warehouseName || '—')} • <strong class="num">${fmtNum(d.qty || 0)}</strong></span>
           </div>
-          ${src ? `<img src="${esc(src)}" class="full-invoice-img" alt="صورة الفاتورة" />` : '<div style="color:var(--muted);font-size:0.85rem;">لا توجد صورة مرفقة لهذه الفاتورة</div>'}
+          ${src ? `<img src="${esc(src)}" class="full-invoice-img" alt="صورة الفاتورة" />` : '<div class="invoice-viewer-empty">لا توجد صورة مرفقة لهذه الفاتورة</div>'}
         </div>`;
     }).join('');
     openModal('imageModal');
@@ -133,6 +136,8 @@
   function renderAudits() {
     const body = $('auditsBody');
     const empty = $('auditsEmpty');
+    const countBadge = $('auditsCountBadge');
+    if (countBadge) countBadge.textContent = fmtNum(state.audits.length);
     if (!state.audits.length) {
       body.innerHTML = '';
       empty.classList.remove('hidden');
@@ -143,22 +148,22 @@
       const img = invoiceSrc(a);
       return `
       <tr>
-        <td><strong>${esc(a.auditDate)}</strong><br><small style="color:var(--muted)">${esc(a.auditTime)}</small></td>
+        <td><strong class="num"><bdi>${esc(a.auditDate)}</bdi></strong><span class="cell-sub num"><bdi>${esc(a.auditTime)}</bdi></span></td>
         <td><span class="badge">${esc(a.shiftName)}</span></td>
-        <td>${esc(a.supervisorName)}</td>
-        <td><span class="badge badge-sku">${esc(a.productCode)}</span> ${esc(a.productName)}</td>
-        <td><strong>${a.producedQty}</strong> ${esc(a.unit)}</td>
-        <td>${a.hasDispatch ? `<span class="badge badge-ok">نعم</span> ${esc(a.warehouseName)}` : '<span class="badge badge-no">لا</span>'}</td>
-        <td>${a.hasDispatch ? a.dispatchedQty : 0}</td>
-        <td><strong>${a.remainingQty}</strong></td>
+        <td><bdi>${esc(a.supervisorName)}</bdi></td>
+        <td><span class="badge badge-sku"><bdi>${esc(a.productCode)}</bdi></span> <bdi>${esc(a.productName)}</bdi></td>
+        <td class="num-col"><strong>${fmtNum(a.producedQty)}</strong> ${esc(a.unit)}</td>
+        <td>${a.hasDispatch ? `<span class="badge badge-ok">نعم</span> <bdi>${esc(a.warehouseName)}</bdi>` : '<span class="badge badge-no">لا</span>'}</td>
+        <td class="num-col">${fmtNum(a.hasDispatch ? a.dispatchedQty : 0)}</td>
+        <td class="num-col"><strong>${fmtNum(a.remainingQty)}</strong></td>
         <td>
           ${img
-            ? `<button class="btn btn-accent btn-xs" data-view-img="${esc(a.id)}">عرض الصورة</button>`
-            : (a.invoiceNumber ? esc(a.invoiceNumber) : '—')}
+            ? `<button type="button" class="btn btn-accent btn-xs" data-view-img="${esc(a.id)}">عرض الصورة</button>`
+            : (a.invoiceNumber ? `<bdi>${esc(a.invoiceNumber)}</bdi>` : '—')}
         </td>
         <td class="row-actions">
-          <button class="btn btn-ghost btn-xs" data-edit="${esc(a.id)}">تعديل</button>
-          <button class="btn btn-danger btn-xs" data-del="${esc(a.id)}">حذف</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-edit="${esc(a.id)}">تعديل</button>
+          <button type="button" class="btn btn-danger btn-xs" data-del="${esc(a.id)}">حذف</button>
         </td>
       </tr>`;
     }).join('');
@@ -233,18 +238,18 @@
       const img = invoiceSrc(a);
       return `
       <tr>
-        <td><strong>${esc(a.auditDate)}</strong><br><small style="color:var(--muted)">${esc(a.auditTime)}</small></td>
+        <td><strong class="num"><bdi>${esc(a.auditDate)}</bdi></strong><span class="cell-sub num"><bdi>${esc(a.auditTime)}</bdi></span></td>
         <td><span class="badge">${esc(a.shiftName)}</span></td>
-        <td>${esc(a.supervisorName)}</td>
-        <td><span class="badge badge-sku">${esc(a.productCode)}</span> ${esc(a.productName)}</td>
-        <td><strong>${a.producedQty}</strong> ${esc(a.unit)}</td>
-        <td>${a.hasDispatch ? `<span class="badge badge-ok">نعم</span> ${esc(a.warehouseName)}` : '<span class="badge badge-no">لا</span>'}</td>
-        <td>${a.hasDispatch ? a.dispatchedQty : 0}</td>
-        <td>${img ? `<button class="btn btn-accent btn-xs" data-p-img="${esc(a.id)}">عرض</button>` : (a.invoiceNumber ? esc(a.invoiceNumber) : '—')}</td>
+        <td><bdi>${esc(a.supervisorName)}</bdi></td>
+        <td><span class="badge badge-sku"><bdi>${esc(a.productCode)}</bdi></span> <bdi>${esc(a.productName)}</bdi></td>
+        <td class="num-col"><strong>${fmtNum(a.producedQty)}</strong> ${esc(a.unit)}</td>
+        <td>${a.hasDispatch ? `<span class="badge badge-ok">نعم</span> <bdi>${esc(a.warehouseName)}</bdi>` : '<span class="badge badge-no">لا</span>'}</td>
+        <td class="num-col">${fmtNum(a.hasDispatch ? a.dispatchedQty : 0)}</td>
+        <td>${img ? `<button type="button" class="btn btn-accent btn-xs" data-p-img="${esc(a.id)}">عرض</button>` : (a.invoiceNumber ? `<bdi>${esc(a.invoiceNumber)}</bdi>` : '—')}</td>
         <td class="row-actions">
-          ${state.backendOnline ? `<button class="btn btn-primary btn-xs" data-p-approve="${esc(a.id)}">اعتماد</button>` : ''}
-          <button class="btn btn-ghost btn-xs" data-p-edit="${esc(a.id)}">تعديل</button>
-          <button class="btn btn-danger btn-xs" data-p-del="${esc(a.id)}">تخلي</button>
+          ${state.backendOnline ? `<button type="button" class="btn btn-primary btn-xs" data-p-approve="${esc(a.id)}">اعتماد</button>` : ''}
+          <button type="button" class="btn btn-ghost btn-xs" data-p-edit="${esc(a.id)}">تعديل</button>
+          <button type="button" class="btn btn-danger btn-xs" data-p-del="${esc(a.id)}">تخلي</button>
         </td>
       </tr>`;
     }).join('');
@@ -496,8 +501,11 @@
     const disp = $('aHasDispatch').checked
       ? state.draftDispatches.reduce((s, d) => s + Number(d.qty || 0), 0)
       : 0;
-    $('aTotalDispatchedPreview').textContent = String(disp);
-    $('aRemainingPreview').textContent = String(prod - disp);
+    const rem = prod - disp;
+    $('aTotalDispatchedPreview').textContent = fmtNum(disp);
+    $('aRemainingPreview').textContent = fmtNum(rem);
+    const bar = $('remainingBar');
+    if (bar) bar.classList.toggle('is-negative', rem < 0);
   }
 
   function renderDraftDispatches() {
@@ -595,7 +603,7 @@
   }
 
   function openAuditModal(rec = null) {
-    $('auditModalTitle').textContent = rec ? 'تعديل سجل التدقيق (localStorage)' : 'تسجيل تدقيق إنتاج جديد (localStorage)';
+    $('auditModalTitle').textContent = rec ? 'تعديل سجل التدقيق' : 'تسجيل تدقيق إنتاج جديد';
     $('aId').value = rec ? rec.id : '';
     const now = new Date();
     const today = now.toISOString().slice(0, 10);
@@ -670,8 +678,102 @@
     openModal('masterModal');
   }
 
-  function openModal(id) { $(id).classList.remove('hidden'); }
-  function closeModal(id) { $(id).classList.add('hidden'); }
+  function openModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    const firstInput = modal.querySelector('input:not([type="hidden"]):not([readonly]), select, textarea');
+    if (firstInput) setTimeout(() => firstInput.focus(), 40);
+  }
+
+  function closeModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.classList.add('hidden');
+    const anyOpen = document.querySelector('.modal:not(.hidden)');
+    if (!anyOpen) document.body.classList.remove('modal-open');
+  }
+
+  function updateActiveFiltersBadge() {
+    const f = currentFilters();
+    const count = [f.dateFrom, f.dateTo, f.supervisorId, f.productId, f.warehouseId, f.shiftId, f.hasDispatch]
+      .filter((v) => String(v || '').trim() !== '').length;
+    const badge = $('activeFiltersCount');
+    if (!badge) return;
+    badge.textContent = fmtNum(count);
+    badge.classList.toggle('hidden', count === 0);
+  }
+
+  function openLanModal() {
+    const input = $('lanUrlInput');
+    const note = $('lanStatusNote');
+    const info = state.lanInfo;
+    if (info && info.lanUrl) {
+      input.value = info.lanUrl;
+      note.textContent = info.javaUrl
+        ? `سيرفر الشبكة المحلية نشط ومربوط بسيرفر البيانات (${info.localIp}).`
+        : `سيرفر الشبكة المحلية نشط على العنوان (${info.localIp}).`;
+    } else {
+      const origin = window.location.origin;
+      const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+      input.value = origin;
+      note.textContent = isLocalhost
+        ? 'أنت تتصفح حالياً عبر localhost. للدخول من الهاتف شغّل start-lan.bat أو استبدل localhost بعنوان IP جهازك على الواي فاي.'
+        : 'الرابط جاهز للمشاركة مع أي جهاز متصل بنفس شبكة الواي فاي.';
+    }
+    openModal('lanModal');
+  }
+
+  async function copyLanUrl() {
+    const input = $('lanUrlInput');
+    const text = input.value;
+    if (!text) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        input.select();
+        input.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+      }
+      toast('تم نسخ رابط الشبكة المحلية');
+    } catch {
+      toast('حدّد الرابط وانسخه يدوياً', 'error');
+    }
+  }
+
+  function applyDatePreset(preset) {
+    const today = new Date();
+    const toIso = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    const todayStr = toIso(today);
+    if (preset === 'today') {
+      $('fDateFrom').value = todayStr;
+      $('fDateTo').value = todayStr;
+    } else if (preset === 'week') {
+      const d = new Date(today);
+      d.setDate(d.getDate() - 6);
+      $('fDateFrom').value = toIso(d);
+      $('fDateTo').value = todayStr;
+    } else if (preset === 'month') {
+      const d = new Date(today.getFullYear(), today.getMonth(), 1);
+      $('fDateFrom').value = toIso(d);
+      $('fDateTo').value = todayStr;
+    } else {
+      $('fDateFrom').value = '';
+      $('fDateTo').value = '';
+    }
+    document.querySelectorAll('[data-date-preset]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.datePreset === preset);
+    });
+    updateActiveFiltersBadge();
+    refreshAudits();
+  }
 
   async function fetchStaticJson(relPath) {
     try {
@@ -732,12 +834,15 @@
 
   async function init() {
     reloadFromLocal();
-    const online = await API.health();
+    const [online, lanInfo] = await Promise.all([API.health(), API.lanInfo()]);
     state.backendOnline = online;
+    state.lanInfo = lanInfo;
     const badge = $('connBadge');
+    const badgeText = $('connBadgeText');
     if (online) {
-      badge.textContent = 'متصل بالباك-إند (محلي)';
-      badge.className = 'badge badge-ok';
+      if (badgeText) badgeText.textContent = lanInfo?.viaLanProxy ? 'متصل عبر الشبكة المحلية' : 'متصل بالسيرفر المحلي';
+      else badge.textContent = 'متصل بالسيرفر المحلي';
+      badge.className = 'status-pill status-ok';
       $('lblImportZip').classList.remove('hidden');
       try {
         const boot = await API.bootstrap();
@@ -753,19 +858,25 @@
         reloadFromLocal();
       } catch {}
     } else {
-      badge.textContent = 'وضع GitHub Pages (localStorage)';
-      badge.className = 'badge';
+      if (badgeText) badgeText.textContent = 'وضع العمل المحلي';
+      else badge.textContent = 'وضع العمل المحلي';
+      badge.className = 'status-pill status-local';
       $('lblImportZip').classList.add('hidden');
     }
+    updateActiveFiltersBadge();
     await refreshAll();
   }
 
   function bindEvents() {
     document.querySelectorAll('.tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         $('tab-' + btn.dataset.tab).classList.add('active');
       });
     });
@@ -774,10 +885,54 @@
       el.addEventListener('click', () => closeModal(el.dataset.close));
     });
 
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        const openModals = document.querySelectorAll('.modal:not(.hidden)');
+        if (openModals.length) {
+          closeModal(openModals[openModals.length - 1].id);
+        }
+      }
+    });
+
+    $('btnLanAccess')?.addEventListener('click', openLanModal);
+    $('btnCopyLanUrl')?.addEventListener('click', copyLanUrl);
     $('btnNewAudit').addEventListener('click', () => openAuditModal(null));
-    $('btnApplyFilters').addEventListener('click', refreshAudits);
+    $('btnEmptyNewAudit')?.addEventListener('click', () => openAuditModal(null));
+
+    $('btnToggleFilters')?.addEventListener('click', () => {
+      const drawer = $('advancedFiltersWrap');
+      const isHidden = drawer.classList.toggle('hidden');
+      $('btnToggleFilters').setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.querySelectorAll('[data-date-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyDatePreset(btn.dataset.datePreset));
+    });
+
+    let searchTimer = null;
+    $('fQuery').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(refreshAudits, 220);
+    });
+
+    ['fDateFrom', 'fDateTo', 'fSupervisor', 'fProduct', 'fWarehouse', 'fShift', 'fDispatch'].forEach((id) => {
+      $(id).addEventListener('change', () => {
+        if (id === 'fDateFrom' || id === 'fDateTo') {
+          document.querySelectorAll('[data-date-preset]').forEach((b) => b.classList.remove('active'));
+        }
+        updateActiveFiltersBadge();
+        refreshAudits();
+      });
+    });
+
+    $('btnApplyFilters').addEventListener('click', () => {
+      updateActiveFiltersBadge();
+      refreshAudits();
+    });
     $('btnResetFilters').addEventListener('click', () => {
       ['fQuery', 'fDateFrom', 'fDateTo', 'fSupervisor', 'fProduct', 'fWarehouse', 'fShift', 'fDispatch'].forEach((id) => $(id).value = '');
+      document.querySelectorAll('[data-date-preset]').forEach((b) => b.classList.toggle('active', b.dataset.datePreset === 'all'));
+      updateActiveFiltersBadge();
       refreshAudits();
     });
 
